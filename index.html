@@ -84,7 +84,7 @@ body.noexp .why{display:none}
 const D={nom:'Enrobé BB 0/10 ép. 5 cm',u:'m²',q:3500,
  dist:25,tA:35,tc:15,td:10,cA:'',cB:'',maj:20,h:8,cu:14,nc:4,arr:true,coutCam:620,
  cons:0.12,prixT:78,pertes:3,atelier:1500,
- mo:[{n:1,l:"chef d'équipe",t:42},{n:4,l:'compagnons',t:34}],
+ mo:[{n:1,l:"chef d'équipe",t:42,h:9},{n:4,l:'compagnons',t:34,h:8}],
  mat:[{n:1,l:'finisseur',p:1150},{n:1,l:'compacteur tandem',p:420},{n:1,l:'compacteur pneus',p:380}],
  coef:1.22};
 let S;
@@ -139,7 +139,8 @@ donc mes camions me permettent de faire ${O('uAppro')} par jour.</p>
 <section><h2><b>4</b>La main d'œuvre</h2>
 ${S.mo.map((r,i)=>`<p class="row">J'ai <input type="number" step="any" id="mo_n_${i}" data-l="mo" data-i="${i}" data-f="n" value="${esc(r.n)}" style="width:3.5ch">
 <input class="txt" id="mo_l_${i}" data-l="mo" data-i="${i}" data-f="l" value="${esc(r.l)}"> à
-<input type="number" step="any" id="mo_t_${i}" data-l="mo" data-i="${i}" data-f="t" value="${esc(r.t)}"> €/h
+<input type="number" step="any" id="mo_t_${i}" data-l="mo" data-i="${i}" data-f="t" value="${esc(r.t)}"> €/h pendant
+<input type="number" step="any" id="mo_h_${i}" data-l="mo" data-i="${i}" data-f="h" value="${esc(r.h??S.h)}" style="width:3.5ch"> h par jour
 <button class="del" data-del="mo" data-i="${i}" aria-label="Supprimer">${X}</button></p>`).join('')}
 <button class="add" data-add="mo">${P}Ajouter du personnel</button>
 <p>La main d'œuvre me coûte ${O('moJ')} par jour.</p></section>
@@ -184,7 +185,7 @@ function calc(){
  const uAppro=n('cons')>0?tJour/n('cons'):Infinity;
  const rend=Math.min(uAppro,n('atelier')||Infinity);
  const jours=n('q')/rend;
- const moJ=S.mo.reduce((a,r)=>a+(+r.n||0)*(+r.t||0)*n('h'),0);
+ const moJ=S.mo.reduce((a,r)=>a+(+r.n||0)*(+r.t||0)*(+(r.h??S.h)||0),0);
  const matJ=S.mat.reduce((a,r)=>a+(+r.n||0)*(+r.p||0),0);
  const trJ=n('nc')*n('coutCam');
  const fU=n('cons')*n('prixT')*(1+n('pertes')/100);
@@ -213,7 +214,7 @@ function calc(){
  1:box('Comprendre : c\'est quoi un sous-détail ?',`<p>Un sous-détail, c'est démonter le prix d'<b>une seule unité</b> d'ouvrage (1 ${u_}) pour voir ce qu'elle coûte vraiment : des <b>gens</b>, des <b>machines</b>, du <b>transport</b> et de la <b>matière</b>.</p><p>La méthode est toujours la même : on raisonne sur <b>une journée de chantier</b>. On additionne ce que coûte la journée, puis on divise par ce qu'on produit dans la journée. La matière, elle, se compte directement à l'unité.</p>`),
  2:box('Comprendre : la rotation',`<p>Une rotation, c'est tout le temps qu'un camion met pour revenir à son point de départ : l'aller, le retour, l'attente au chargement et la vidange. Plus la centrale est loin, moins on fait de tours, donc moins on livre.</p><div class="c">Route : 2 × ${a(n('tA'),0)} min (aller + retour) = <b>${hm(2*n('tA'))}</b><br>+ ${a(n('tc'),0)} min de chargement + ${a(n('td'),0)} min de déchargement = <b>${R.tRot}</b><br>Journée : ${a(n('h'),0)} h × 60 = ${ni(n('h')*60)} min ÷ ${a(tRot,0)} min = ${a(rotRaw,1)} → <b>${R.rot} rotations</b><br>Livré : ${R.rot} × ${a(n('cu'),0)} t × ${a(n('nc'),0)} camions = <b>${R.tJour} par jour</b></div><p>On arrondit souvent à l'entier inférieur, parce qu'un camion ne fait pas un demi-tour : s'il n'a pas le temps, il ne repart pas.</p><p>Pour le temps d'aller, un GPS donne un temps <b>voiture</b>. Un camion chargé va moins vite : on majore de 15 à 30 %, plus en montagne. Repère : un poids lourd fait rarement mieux que 40 à 50 km/h de moyenne.</p>`),
  3:box('Comprendre : le maillon le plus lent',`<p>C'est <b>la règle d'or</b> : le chantier avance au rythme de son maillon le plus lent. On regarde ce que les camions peuvent livrer et ce que l'atelier peut poser, et on garde <b>le plus petit</b> des deux.</p><div class="c">Camions : ${R.tJour} ÷ ${a(n('cons'),3)} t par ${u_} = <b>${R.uAppro}</b> par jour<br>Atelier : <b>${ni(n('atelier'))} ${u_}</b> par jour<br>On garde le plus petit → <b>${R.rend}</b> par jour</div><p>Pour trouver la consommation d'une couche, on multiplie l'épaisseur en mètres par la densité. Par exemple, 5 cm d'enrobé : 0,05 m × 2,4 t/m³ = 0,12 t/m².</p>`),
- 4:box('Comprendre : la main d\'œuvre',`<p>Les gens sont payés <b>à l'heure, toute la journée</b>, qu'on produise beaucoup ou peu. Mettez le <b>coût horaire chargé</b> (salaire, charges, paniers, déplacements), et pas le salaire net.</p><div class="c">${S.mo.map(r=>`${a(+r.n||0,0)} × ${a(+r.t||0)} €`).join(' + ')||'0'} = ${eur(S.mo.reduce((s,r)=>s+(+r.n||0)*(+r.t||0),0))} par heure<br>× ${a(n('h'),0)} h = <b>${R.moJ} par jour</b><br>÷ ${R.rend} = <b>${eur(moU)} par ${u_}</b></div>`),
+ 4:box('Comprendre : la main d\'œuvre',`<p>Les gens sont payés <b>à l'heure, toute la journée</b>, qu'on produise beaucoup ou peu. Mettez le <b>coût horaire chargé</b> (salaire, charges, paniers, déplacements), et pas le salaire net.</p><p>Comptez les <b>heures réellement payées</b> de chacun : le chef arrive souvent avant et repart après, et le trajet, la préparation et le nettoyage comptent aussi, même si l'atelier ne produit pas pendant ce temps.</p><div class="c">${S.mo.map(r=>`${a(+r.n||0,0)} × ${a(+r.t||0)} € × ${a(+(r.h??S.h)||0,1)} h = ${eur((+r.n||0)*(+r.t||0)*(+(r.h??S.h)||0))}`).join('<br>')||'0'}<br>Total = <b>${R.moJ} par jour</b><br>÷ ${R.rend} = <b>${eur(moU)} par ${u_}</b></div>`),
  5:box('Comprendre : le matériel et les camions',`<p>Le matériel se compte <b>à la journée</b> (prix de location ou coût interne). Pour les camions, on paie <b>toute la flotte</b>, même quand elle attend : c'est pour ça qu'avoir trop de camions coûte cher.</p><div class="c">Matériel : <b>${R.matJ}</b> par jour ÷ ${R.rend} = <b>${eur(matU)} par ${u_}</b><br>Camions : ${a(n('nc'),0)} × ${eur(n('coutCam'))} = <b>${R.trJ}</b> par jour ÷ ${R.rend} = <b>${eur(trU)} par ${u_}</b></div>`),
  6:box('Comprendre : la fourniture',`<p>La matière ne dépend <b>pas de la vitesse</b> : que vous alliez vite ou lentement, un ${u_} consomme toujours la même quantité. On ajoute un peu de pertes (chutes, surépaisseurs, fonds de benne).</p><div class="c">${a(n('cons'),3)} t × ${eur(n('prixT'))} × (1 + ${a(n('pertes'),0)} %) = <b>${R.fU} par ${u_}</b></div>`),
  7:box('Comprendre : du déboursé sec au prix',`<p>Le <b>déboursé sec</b>, c'est ce que l'ouvrage coûte réellement sur le chantier, sans les frais du bureau. On le multiplie par un <b>coefficient</b> pour payer les frais généraux, les aléas et la marge.</p><div class="c">Coûts de la journée : ${R.moJ} + ${R.matJ} + ${R.trJ} = ${eur(moJ+matJ+trJ)}<br>÷ ${R.rend} = ${eur(moU+matU+trU)} par ${u_}<br>+ fourniture ${R.fU} = <b>${R.ds}</b><br>× ${a(n('coef'))} = <b>${R.pv}</b></div><p><b>À retenir :</b> si le rendement double, tout ce qui est payé à la journée coûte deux fois moins cher par ${u_}. C'est pour ça que <b>la question la plus importante d'un sous-détail est : combien j'en fais par jour ?</b> Essayez de changer le rendement de l'atelier pour le voir.</p>`)};
@@ -248,7 +249,7 @@ async function route(){const m=$('#mapMsg');
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='bMap'){mapOpen=!mapOpen;$('#mapP').hidden=!mapOpen;return}
  if(b.id==='bRoute'){route();return}
- if(b.dataset.add){S[b.dataset.add].push(b.dataset.add==='mo'?{n:1,l:'ouvrier',t:32}:{n:1,l:'engin',p:300});render()}
+ if(b.dataset.add){S[b.dataset.add].push(b.dataset.add==='mo'?{n:1,l:'ouvrier',t:32,h:+S.h||8}:{n:1,l:'engin',p:300});render()}
  if(b.dataset.del){S[b.dataset.del].splice(+b.dataset.i,1);render()}});
 
 const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),1800)};
@@ -287,7 +288,7 @@ function pdf(){
  line('Rendement retenu ('+R.lim+')',R.rend+' / jour',1);
  line('Durée du chantier',R.jours);
  head('3. Coûts de la journée');
- S.mo.forEach(r=>line(`${r.n} × ${r.l} (${eur(+r.t)}/h × ${S.h} h)`,eur((+r.n||0)*(+r.t||0)*(+S.h||0))));
+ S.mo.forEach(r=>line(`${r.n} × ${r.l} (${eur(+r.t)}/h × ${r.h??S.h} h)`,eur((+r.n||0)*(+r.t||0)*(+(r.h??S.h)||0))));
  S.mat.forEach(r=>line(`${r.n} × ${r.l}`,eur((+r.n||0)*(+r.p||0))));
  line(`${S.nc} × camion (${eur(+S.coutCam)}/j)`,eur(N.trJ));
  line('Total journalier',eur(N.moJ+N.matJ+N.trJ),1);
