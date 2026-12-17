@@ -1,0 +1,279 @@
+<title>Sous-détail à trous</title>
+<meta name="claude:search" content="Outil de calcul de sous-détail de prix pour travaux publics, rempli comme un texte à trous : distance de la centrale, rotations des camions, rendement de l'atelier, main d'œuvre, matériel et fournitures. Les résultats se calculent au fil des phrases jusqu'au déboursé sec et au prix de vente unitaire. Chaque étape a un encadré Comprendre qui explique la logique et refait le calcul avec les chiffres saisis, pour apprendre à faire des sous-détails. Le résumé s'imprime en PDF A4. Interface sombre, lecture comme une note de calcul rédigée.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#14171c;--pan:#1c2028;--line:#2c323d;--ink:#e9edf3;--mut:#8f99a8;--acc:#ff7a1a;--ok:#5cc8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:17px/1.9 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{border-bottom:1px solid var(--line);padding-block:14px;position:sticky;top:0;background:var(--bg);z-index:5}
+header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font:600 22px/1.1 Outfit,sans-serif;margin:0;flex:1;display:flex;align-items:center;gap:10px}
+h1 svg{flex:none}
+.bt{font:500 14px Inter,sans-serif;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.bt:hover{border-color:var(--acc)}.bt:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bt svg{width:16px;height:16px}
+main{padding-block:28px 60px}
+section{padding-block:22px;border-bottom:1px solid var(--line)}
+h2{font:600 15px/1.2 Outfit,sans-serif;color:var(--acc);margin:0 0 8px;display:flex;align-items:center;gap:10px}
+h2 b{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--acc);display:inline-grid;place-items:center;font-size:13px}
+p{margin:0 0 6px}
+input,select{font:600 17px Inter,sans-serif;color:var(--acc);background:transparent;border:0;border-bottom:2px dashed #5a4330;padding:0 4px;width:5.5ch;text-align:center;border-radius:3px 3px 0 0}
+input:hover,select:hover{background:#ff7a1a14}
+input.txt{width:16ch;text-align:left}
+select{width:auto;text-align:left;cursor:pointer}
+select option{background:var(--pan);color:var(--ink)}
+input[type=number]{-moz-appearance:textfield}input::-webkit-inner-spin-button{display:none}
+o,.o{font-weight:600;color:#fff;background:#ffffff12;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.note{color:var(--mut);font-size:14px;line-height:1.5;margin-top:4px}
+.warn{color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 6px}
+.del{background:none;border:0;color:var(--mut);cursor:pointer;width:32px;height:32px;display:inline-grid;place-items:center;vertical-align:middle}
+.del:hover{color:var(--acc)}
+.add{background:none;border:0;color:var(--mut);font:500 14px Inter,sans-serif;cursor:pointer;padding:6px 0;display:inline-flex;gap:6px;align-items:center}
+.add:hover{color:var(--acc)}
+label.chk{font-size:14px;color:var(--mut);display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+label.chk input{width:auto;accent-color:var(--acc)}
+.res{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:22px;margin-top:28px}
+.big{font:700 clamp(36px,7vw,52px)/1.05 Outfit,sans-serif;color:var(--acc);margin:6px 0 2px}
+.bars{margin:18px 0 6px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 7em;gap:10px;align-items:center;font-size:14px;line-height:1.3}
+.bar i{display:block;height:12px;border-radius:3px;background:var(--acc)}
+.bar span:last-child{text-align:right;font-weight:600}
+.tot{display:flex;flex-wrap:wrap;gap:14px 36px;margin-top:16px;font-size:14px;color:var(--mut);line-height:1.4}
+.tot strong{display:block;font:600 22px Outfit,sans-serif;color:var(--ink)}
+.why{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px;font-size:15px;line-height:1.6;color:#c9d1dc}
+.why h3{font:600 14px Outfit,sans-serif;color:var(--ok);margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.why p{margin:0 0 8px}.why p:last-child{margin:0}
+.why .c{font-variant-numeric:tabular-nums;color:#fff;background:#ffffff0d;border-radius:6px;padding:8px 10px;margin:8px 0;line-height:1.7}
+.why .c b{color:var(--acc);font-weight:600}
+body.noexp .why{display:none}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--acc);color:#111;font-weight:600;padding:8px 16px;border-radius:8px;font-size:14px}
+@media(max-width:560px){body{font-size:16px}.bar{grid-template-columns:6.5em minmax(0,1fr) 6em}}
+</style>
+
+<header><div class="wrap">
+  <h1><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#ff7a1a" stroke-width="2"><path d="M4 22V5l5 6 4-6 4 6 5-6v17"/><path d="M4 22h18" stroke-dasharray="2 3"/></svg>Sous-détail à trous</h1>
+  <button class="bt" id="bExp" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1M8 11.3v.2"/></svg>Explications</button>
+  <button class="bt" id="bPdf"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6V2h8v4M4 12H2V6h12v6h-2M4 9h8v5H4z"/></svg>Imprimer</button>
+  <button class="bt" id="bNew" title="Nouveau"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M3 8h10"/></svg>Nouveau</button>
+  <button class="bt" id="bOpen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h4l1.5 1.5H14V13H2z"/></svg>Ouvrir</button>
+  <button class="bt" id="bSave"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 2h8l2 2v10H3z M5 2v4h5V2 M5 14v-4h6v4"/></svg>Enregistrer</button>
+  <button class="bt" id="bCopy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M3 11V2h7"/></svg>Copier</button>
+  <input type="file" id="file" accept=".json,.sdt" hidden>
+</div></header>
+
+<main class="wrap" id="app"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+{
+const D={nom:'Enrobé BB 0/10 ép. 5 cm',u:'m²',q:3500,
+ dist:25,v:45,tc:15,td:10,h:8,cu:14,nc:4,arr:true,coutCam:620,
+ cons:0.12,prixT:78,pertes:3,atelier:1500,
+ mo:[{n:1,l:"chef d'équipe",t:42},{n:4,l:'compagnons',t:34}],
+ mat:[{n:1,l:'finisseur',p:1150},{n:1,l:'compacteur tandem',p:420},{n:1,l:'compacteur pneus',p:380}],
+ coef:1.22};
+let S;
+try{S=JSON.parse(localStorage.getItem('sdt'))}catch(e){}
+if(!S)S=structuredClone(D);
+const $=s=>document.querySelector(s),app=$('#app');
+const nf=(x,d=2)=>isFinite(x)?x.toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const ni=x=>isFinite(x)?Math.round(x).toLocaleString('fr-FR'):'—';
+const eur=x=>nf(x)+' €';
+const hm=m=>{if(!isFinite(m))return'—';m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?h+' h '+String(r).padStart(2,'0'):r+' min'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const I=(k,w)=>`<input type="number" step="any" id="f_${k}" data-k="${k}" value="${esc(S[k])}"${w?` style="width:${w}ch"`:''}>`;
+const O=k=>`<o data-o="${k}"></o>`;
+const X='<svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6"><path d="M3 3l8 8M11 3l-8 8"/></svg>';
+const P='<svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.6"><path d="M7 2v10M2 7h10"/></svg>';
+
+function render(){
+ app.innerHTML=`
+<section><h2><b>1</b>L'ouvrage</h2>
+<p>Je chiffre <input class="txt" id="f_nom" data-k="nom" data-s value="${esc(S.nom)}" style="width:${Math.max(12,S.nom.length+1)}ch">, payé au
+<select id="f_u" data-k="u" data-s>${['m²','m³','ml','t','u'].map(u=>`<option${u==S.u?' selected':''}>${u}</option>`).join('')}</select>,
+pour une quantité de ${I('q',7)} <span data-o="u"></span>.</p></section>
+
+<section><h2><b>2</b>L'approvisionnement</h2>
+<p>La centrale est à ${I('dist')} km du chantier. Mes camions roulent en moyenne à ${I('v')} km/h.
+Le chargement prend ${I('tc')} min et le déchargement ${I('td')} min.</p>
+<p>Une rotation (aller-retour) dure donc ${O('tRot')}.</p>
+<p>Sur une journée de ${I('h')} h, chaque camion fait ${O('rot')} rotations.
+<label class="chk"><input type="checkbox" id="f_arr" ${S.arr?'checked':''}>arrondir à l'entier inférieur</label></p>
+<p>Chaque camion porte ${I('cu')} t, soit ${O('tCam')} par jour et par camion.</p>
+<p>Avec ${I('nc')} camions, j'approvisionne ${O('tJour')} par jour.
+Un camion me coûte ${I('coutCam',6)} € par jour.</p></section>
+
+<section><h2><b>3</b>Le rendement</h2>
+<p>Une <span data-o="u"></span> d'ouvrage consomme ${I('cons')} t de matériau,
+donc mes camions me permettent de faire ${O('uAppro')} par jour.</p>
+<p>De son côté, mon atelier peut mettre en œuvre ${I('atelier',6)} <span data-o="u"></span> par jour.</p>
+<p>Je retiens donc ${O('rend')} par jour, <span data-o="lim"></span>. Le chantier dure ${O('jours')}.</p>
+<p class="note" data-o="conseil"></p></section>
+
+<section><h2><b>4</b>La main d'œuvre</h2>
+${S.mo.map((r,i)=>`<p class="row">J'ai <input type="number" step="any" id="mo_n_${i}" data-l="mo" data-i="${i}" data-f="n" value="${esc(r.n)}" style="width:3.5ch">
+<input class="txt" id="mo_l_${i}" data-l="mo" data-i="${i}" data-f="l" value="${esc(r.l)}"> à
+<input type="number" step="any" id="mo_t_${i}" data-l="mo" data-i="${i}" data-f="t" value="${esc(r.t)}"> €/h
+<button class="del" data-del="mo" data-i="${i}" aria-label="Supprimer">${X}</button></p>`).join('')}
+<button class="add" data-add="mo">${P}Ajouter du personnel</button>
+<p>La main d'œuvre me coûte ${O('moJ')} par jour.</p></section>
+
+<section><h2><b>5</b>Le matériel</h2>
+${S.mat.map((r,i)=>`<p class="row">J'utilise <input type="number" step="any" id="mat_n_${i}" data-l="mat" data-i="${i}" data-f="n" value="${esc(r.n)}" style="width:3.5ch">
+<input class="txt" id="mat_l_${i}" data-l="mat" data-i="${i}" data-f="l" value="${esc(r.l)}"> à
+<input type="number" step="any" id="mat_p_${i}" data-l="mat" data-i="${i}" data-f="p" value="${esc(r.p)}" style="width:6ch"> €/jour
+<button class="del" data-del="mat" data-i="${i}" aria-label="Supprimer">${X}</button></p>`).join('')}
+<button class="add" data-add="mat">${P}Ajouter du matériel</button>
+<p>Le matériel me coûte ${O('matJ')} par jour, et les camions ${O('trJ')}.</p></section>
+
+<section><h2><b>6</b>La fourniture</h2>
+<p>Le matériau coûte ${I('prixT')} € la tonne départ centrale, et je compte ${I('pertes')} % de pertes.
+Cela fait ${O('fU')} par <span data-o="u"></span>.</p></section>
+
+<section style="border:0"><h2><b>7</b>Le prix</h2>
+<p>J'applique un coefficient de vente de ${I('coef')} (frais généraux, aléas et marge).</p>
+<div class="res">
+ <div style="color:var(--mut);font-size:15px;line-height:1.4">Prix de vente unitaire</div>
+ <div class="big" data-o="pv"></div>
+ <div style="color:var(--mut);font-size:15px;line-height:1.4">Déboursé sec : <o data-o="ds"></o></div>
+ <div class="bars" id="bars"></div>
+ <div class="tot">
+  <div>Déboursé total<strong data-o="dsT"></strong></div>
+  <div>Montant de vente<strong data-o="pvT"></strong></div>
+  <div>Marge brute<strong data-o="mg"></strong></div>
+ </div>
+</div></section>`;
+ app.querySelectorAll('section').forEach((s,i)=>s.insertAdjacentHTML('beforeend',`<div class="why" data-w="${i+1}"></div>`));
+ calc();
+}
+
+const Q='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1M8 11.3v.2"/></svg>';
+const box=(t,h)=>`<h3>${Q}${t}</h3>${h}`;
+let R={};
+function calc(){
+ const n=k=>+S[k]||0, u=S.u;
+ const tRot=2*n('dist')/n('v')*60+n('tc')+n('td');
+ const rotRaw=n('h')*60/tRot, rot=S.arr?Math.floor(rotRaw):rotRaw;
+ const tCam=rot*n('cu'), tJour=tCam*n('nc');
+ const uAppro=n('cons')>0?tJour/n('cons'):Infinity;
+ const rend=Math.min(uAppro,n('atelier')||Infinity);
+ const jours=n('q')/rend;
+ const moJ=S.mo.reduce((a,r)=>a+(+r.n||0)*(+r.t||0)*n('h'),0);
+ const matJ=S.mat.reduce((a,r)=>a+(+r.n||0)*(+r.p||0),0);
+ const trJ=n('nc')*n('coutCam');
+ const fU=n('cons')*n('prixT')*(1+n('pertes')/100);
+ const moU=moJ/rend,matU=matJ/rend,trU=trJ/rend;
+ const ds=moU+matU+trU+fU, pv=ds*n('coef');
+ const camBesoin=n('atelier')*n('cons')/tCam;
+ let lim,conseil='';
+ if(uAppro<n('atelier')){lim='limité par l\'approvisionnement';
+  conseil=`<span class="warn">L'atelier attend les camions : il en faudrait ${ni(Math.ceil(camBesoin))} pour le suivre (${nf(camBesoin,1)} en théorie).</span>`}
+ else{lim='limité par l\'atelier';
+  if(isFinite(camBesoin)&&Math.ceil(camBesoin)<n('nc'))conseil=`<span class="warn">Les camions sont en trop : ${ni(Math.ceil(camBesoin))} suffiraient à suivre l'atelier (${nf(camBesoin,1)} en théorie).</span>`}
+ R={u,tRot:hm(tRot),rot:S.arr?ni(rot):nf(rot,1),tCam:nf(tCam,1)+' t',tJour:nf(tJour,1)+' t',
+  uAppro:ni(uAppro)+' '+u,rend:ni(rend)+' '+u,lim,jours:nf(jours,1)+' jour'+(jours>=2?'s':''),conseil,
+  moJ:eur(moJ),matJ:eur(matJ),trJ:eur(trJ),fU:eur(fU),
+  pv:eur(pv)+' / '+u,ds:eur(ds)+' / '+u,dsT:eur(ds*n('q')),pvT:eur(pv*n('q')),mg:eur((pv-ds)*n('q'))};
+ R.num={moJ,matJ,trJ,moU,matU,trU,fU,ds,pv};
+ for(const el of app.querySelectorAll('[data-o]')){const k=el.dataset.o;
+  if(k==='conseil')el.innerHTML=conseil;else el.textContent=R[k]??''}
+ const parts=[['Main d\'œuvre',moU],['Matériel',matU],['Transport',trU],['Fourniture',fU]];
+ const mx=Math.max(...parts.map(p=>p[1]))||1;
+ $('#bars').innerHTML=parts.map(([l,v])=>`<div class="bar"><span>${l}</span><i style="width:${Math.max(0,v/mx*100)}%"></i><span>${eur(v)}</span></div>`).join('');
+ const u_=esc(u),a=(x,d=2)=>nf(x,d);
+ const W={
+ 1:box('Comprendre : c\'est quoi un sous-détail ?',`<p>Un sous-détail, c'est démonter le prix d'<b>une seule unité</b> d'ouvrage (1 ${u_}) pour voir ce qu'elle coûte vraiment : des <b>gens</b>, des <b>machines</b>, du <b>transport</b> et de la <b>matière</b>.</p><p>La méthode est toujours la même : on raisonne sur <b>une journée de chantier</b>. On additionne ce que coûte la journée, puis on divise par ce qu'on produit dans la journée. La matière, elle, se compte directement à l'unité.</p>`),
+ 2:box('Comprendre : la rotation',`<p>Une rotation, c'est tout le temps qu'un camion met pour revenir à son point de départ : l'aller, le retour, l'attente au chargement et la vidange. Plus la centrale est loin, moins on fait de tours, donc moins on livre.</p><div class="c">Route : 2 × ${a(n('dist'),0)} km ÷ ${a(n('v'),0)} km/h = <b>${hm(2*n('dist')/n('v')*60)}</b><br>+ ${a(n('tc'),0)} min de chargement + ${a(n('td'),0)} min de déchargement = <b>${R.tRot}</b><br>Journée : ${a(n('h'),0)} h × 60 = ${ni(n('h')*60)} min ÷ ${a(tRot,0)} min = ${a(rotRaw,1)} → <b>${R.rot} rotations</b><br>Livré : ${R.rot} × ${a(n('cu'),0)} t × ${a(n('nc'),0)} camions = <b>${R.tJour} par jour</b></div><p>On arrondit souvent à l'entier inférieur, parce qu'un camion ne fait pas un demi-tour : s'il n'a pas le temps, il ne repart pas.</p>`),
+ 3:box('Comprendre : le maillon le plus lent',`<p>C'est <b>la règle d'or</b> : le chantier avance au rythme de son maillon le plus lent. On regarde ce que les camions peuvent livrer et ce que l'atelier peut poser, et on garde <b>le plus petit</b> des deux.</p><div class="c">Camions : ${R.tJour} ÷ ${a(n('cons'),3)} t par ${u_} = <b>${R.uAppro}</b> par jour<br>Atelier : <b>${ni(n('atelier'))} ${u_}</b> par jour<br>On garde le plus petit → <b>${R.rend}</b> par jour</div><p>Pour trouver la consommation d'une couche, on multiplie l'épaisseur en mètres par la densité. Par exemple, 5 cm d'enrobé : 0,05 m × 2,4 t/m³ = 0,12 t/m².</p>`),
+ 4:box('Comprendre : la main d\'œuvre',`<p>Les gens sont payés <b>à l'heure, toute la journée</b>, qu'on produise beaucoup ou peu. Mettez le <b>coût horaire chargé</b> (salaire, charges, paniers, déplacements), et pas le salaire net.</p><div class="c">${S.mo.map(r=>`${a(+r.n||0,0)} × ${a(+r.t||0)} €`).join(' + ')||'0'} = ${eur(S.mo.reduce((s,r)=>s+(+r.n||0)*(+r.t||0),0))} par heure<br>× ${a(n('h'),0)} h = <b>${R.moJ} par jour</b><br>÷ ${R.rend} = <b>${eur(moU)} par ${u_}</b></div>`),
+ 5:box('Comprendre : le matériel et les camions',`<p>Le matériel se compte <b>à la journée</b> (prix de location ou coût interne). Pour les camions, on paie <b>toute la flotte</b>, même quand elle attend : c'est pour ça qu'avoir trop de camions coûte cher.</p><div class="c">Matériel : <b>${R.matJ}</b> par jour ÷ ${R.rend} = <b>${eur(matU)} par ${u_}</b><br>Camions : ${a(n('nc'),0)} × ${eur(n('coutCam'))} = <b>${R.trJ}</b> par jour ÷ ${R.rend} = <b>${eur(trU)} par ${u_}</b></div>`),
+ 6:box('Comprendre : la fourniture',`<p>La matière ne dépend <b>pas de la vitesse</b> : que vous alliez vite ou lentement, un ${u_} consomme toujours la même quantité. On ajoute un peu de pertes (chutes, surépaisseurs, fonds de benne).</p><div class="c">${a(n('cons'),3)} t × ${eur(n('prixT'))} × (1 + ${a(n('pertes'),0)} %) = <b>${R.fU} par ${u_}</b></div>`),
+ 7:box('Comprendre : du déboursé sec au prix',`<p>Le <b>déboursé sec</b>, c'est ce que l'ouvrage coûte réellement sur le chantier, sans les frais du bureau. On le multiplie par un <b>coefficient</b> pour payer les frais généraux, les aléas et la marge.</p><div class="c">Coûts de la journée : ${R.moJ} + ${R.matJ} + ${R.trJ} = ${eur(moJ+matJ+trJ)}<br>÷ ${R.rend} = ${eur(moU+matU+trU)} par ${u_}<br>+ fourniture ${R.fU} = <b>${R.ds}</b><br>× ${a(n('coef'))} = <b>${R.pv}</b></div><p><b>À retenir :</b> si le rendement double, tout ce qui est payé à la journée coûte deux fois moins cher par ${u_}. C'est pour ça que <b>la question la plus importante d'un sous-détail est : combien j'en fais par jour ?</b> Essayez de changer le rendement de l'atelier pour le voir.</p>`)};
+ for(const el of app.querySelectorAll('[data-w]'))el.innerHTML=W[el.dataset.w];
+ R._txt=[`SOUS-DÉTAIL — ${S.nom} (${S.q} ${u})`,
+  `Centrale à ${S.dist} km, ${S.v} km/h, chargement ${S.tc} min, déchargement ${S.td} min → rotation ${R.tRot}`,
+  `${R.rot} rotations/j × ${S.cu} t × ${S.nc} camions = ${R.tJour}/j`,
+  `Consommation ${S.cons} t/${u} → ${R.uAppro}/j ; atelier ${S.atelier} ${u}/j → retenu ${R.rend}/j (${lim}), ${R.jours}`,
+  `Main d'œuvre ${R.moJ}/j → ${eur(moU)}/${u}`,`Matériel ${R.matJ}/j → ${eur(matU)}/${u}`,
+  `Transport ${R.trJ}/j → ${eur(trU)}/${u}`,`Fourniture ${R.fU}/${u}`,
+  `Déboursé sec ${R.ds} — coef ${S.coef} — PV ${R.pv}`,`Total vente ${R.pvT}`].join('\n');
+ try{localStorage.setItem('sdt',JSON.stringify(S))}catch(e){}
+}
+
+app.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='f_arr'){S.arr=t.checked}
+ else if(t.dataset.k){S[t.dataset.k]=t.dataset.s!==undefined?t.value:t.value;if(t.id==='f_nom')t.style.width=Math.max(12,t.value.length+1)+'ch'}
+ else if(t.dataset.l){S[t.dataset.l][t.dataset.i][t.dataset.f]=t.value}
+ calc()});
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.add){S[b.dataset.add].push(b.dataset.add==='mo'?{n:1,l:'ouvrier',t:32}:{n:1,l:'engin',p:300});render()}
+ if(b.dataset.del){S[b.dataset.del].splice(+b.dataset.i,1);render()}});
+
+const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),1800)};
+let armed=false;
+$('#bNew').onclick=()=>{if(!armed){armed=true;$('#bNew').lastChild.textContent='Confirmer ?';setTimeout(()=>{armed=false;$('#bNew').lastChild.textContent='Nouveau'},2500);return}
+ armed=false;$('#bNew').lastChild.textContent='Nouveau';S=structuredClone(D);render();toast('Nouveau sous-détail')};
+let DL=null;try{window.claude?.use?.('downloads')?.then(x=>DL=x,()=>{})}catch(e){}
+const fname=ext=>((S.nom||'sous-detail').replace(/[^\wÀ-ÿ -]/g,'').trim()||'sous-detail')+ext;
+async function saveFile(name,blob){
+ if(DL){try{await DL.save({filename:name,data:blob});toast('Enregistré')}catch(e){if(e?.code!=='declined')toast('Enregistrement impossible ici')}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();toast('Enregistré')}
+$('#bSave').onclick=()=>saveFile(fname('.json'),new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));
+const T=s=>String(s).replace(/[\u202f\u00a0]/g,' ').replace(/→/g,'>').replace(/²/g,'2').replace(/³/g,'3');
+function pdf(){
+ if(!window.jspdf){toast('Module PDF non chargé (connexion ?)');return}
+ const d=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),N=R.num,u=S.u,L=16,G=194;let y=20;
+ const brk=()=>{if(y>278){d.addPage();y=20}};
+ const line=(a,b,bold)=>{d.setFont('helvetica',bold?'bold':'normal');d.text(T(a),L,y,{maxWidth:130});if(b!=null)d.text(T(b),G,y,{align:'right'});y+=6;brk()};
+ const head=t=>{y+=4;brk();d.setFontSize(11);d.setTextColor(210,95,10);d.setFont('helvetica','bold');d.text(T(t),L,y);d.setDrawColor(215);d.line(L,y+1.8,G,y+1.8);y+=8;d.setTextColor(25);d.setFontSize(10)};
+ d.setFontSize(17);d.setFont('helvetica','bold');d.setTextColor(25);d.text('Sous-détail de prix',L,y);
+ d.setFontSize(9);d.setFont('helvetica','normal');d.setTextColor(120);d.text(new Date().toLocaleDateString('fr-FR'),G,y,{align:'right'});
+ y+=8;d.setFontSize(12);d.setTextColor(25);d.text(T(S.nom),L,y,{maxWidth:178});y+=6;
+ d.setFontSize(10);d.setTextColor(90);d.text(T('Quantité : '+ni(+S.q)+' '+u),L,y);d.setTextColor(25);y+=4;
+ head('1. Approvisionnement');
+ line('Distance de la centrale / vitesse moyenne',S.dist+' km à '+S.v+' km/h');
+ line('Chargement + déchargement',S.tc+' min + '+S.td+' min');
+ line('Durée d\'une rotation',R.tRot);
+ line('Rotations par jour et par camion (journée de '+S.h+' h)',R.rot);
+ line('Charge utile × nombre de camions',S.cu+' t × '+S.nc);
+ line('Tonnage livré par jour',R.tJour,1);
+ head('2. Rendement');
+ line('Consommation de matériau',nf(+S.cons,3)+' t / '+u);
+ line('Possible avec les camions',R.uAppro+' / jour');
+ line('Capacité de l\'atelier',ni(+S.atelier)+' '+u+' / jour');
+ line('Rendement retenu ('+R.lim+')',R.rend+' / jour',1);
+ line('Durée du chantier',R.jours);
+ head('3. Coûts de la journée');
+ S.mo.forEach(r=>line(`${r.n} × ${r.l} (${eur(+r.t)}/h × ${S.h} h)`,eur((+r.n||0)*(+r.t||0)*(+S.h||0))));
+ S.mat.forEach(r=>line(`${r.n} × ${r.l}`,eur((+r.n||0)*(+r.p||0))));
+ line(`${S.nc} × camion (${eur(+S.coutCam)}/j)`,eur(N.trJ));
+ line('Total journalier',eur(N.moJ+N.matJ+N.trJ),1);
+ head('4. Décomposition du prix par '+u);
+ d.setFont('helvetica','bold');d.setTextColor(120);d.text('Poste',L,y);d.text('€ / '+T(u),160,y,{align:'right'});d.text('Part',G,y,{align:'right'});y+=6;d.setTextColor(25);
+ [['Main d\'œuvre',N.moU,eur(N.moJ)+' / j ÷ '+R.rend],['Matériel',N.matU,eur(N.matJ)+' / j ÷ '+R.rend],['Transport',N.trU,eur(N.trJ)+' / j ÷ '+R.rend],['Fourniture',N.fU,nf(+S.cons,3)+' t × '+eur(+S.prixT)+' + '+S.pertes+' % pertes']].forEach(([l,v,c])=>{
+  d.setFont('helvetica','normal');d.text(T(l),L,y);d.setTextColor(120);d.setFontSize(8.5);d.text(T(c),58,y);d.setFontSize(10);d.setTextColor(25);
+  d.text(T(eur(v)),160,y,{align:'right'});d.text(T(nf(v/N.ds*100,1)+' %'),G,y,{align:'right'});y+=6;brk()});
+ d.setDrawColor(215);d.line(L,y-3.5,G,y-3.5);
+ line('Déboursé sec',eur(N.ds)+' / '+u,1);
+ line('Coefficient de vente (frais généraux, aléas, marge)','× '+nf(+S.coef,2));
+ y+=3;brk();d.setFillColor(255,240,228);d.rect(L,y-6,G-L,11,'F');d.setFontSize(13);d.setFont('helvetica','bold');d.setTextColor(210,95,10);
+ d.text('Prix de vente unitaire',L+3,y+1.5);d.text(T(eur(N.pv)+' / '+u),G-3,y+1.5,{align:'right'});y+=13;d.setFontSize(10);d.setTextColor(25);
+ line('Déboursé total',R.dsT);line('Montant de vente',R.pvT,1);line('Marge brute',R.mg);
+ d.setFontSize(8);d.setTextColor(140);d.text('Sous-détail à trous',L,290);
+ saveFile(fname('.pdf'),d.output('blob'))}
+$('#bPdf').onclick=pdf;
+$('#bExp').onclick=()=>{const off=document.body.classList.toggle('noexp');$('#bExp').setAttribute('aria-pressed',!off);try{localStorage.setItem('sdtExp',off?'0':'1')}catch(e){}};
+try{if(localStorage.getItem('sdtExp')==='0'){document.body.classList.add('noexp');$('#bExp').setAttribute('aria-pressed','false')}}catch(e){}
+$('#bOpen').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+ try{S=Object.assign(structuredClone(D),JSON.parse(await f.text()));render();toast('Ouvert : '+f.name)}catch(err){toast('Fichier illisible')}
+ e.target.value=''};
+$('#bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(R._txt);toast('Récap copié')}catch(e){toast('Copie impossible ici')}};
+render();
+}
+</script>
