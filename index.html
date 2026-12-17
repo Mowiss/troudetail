@@ -10,11 +10,15 @@ html,body{background:var(--bg);color:var(--ink)}
 body{font:17px/1.9 Inter,system-ui,sans-serif;overflow-x:clip}
 .wrap{max-width:900px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
 header{border-bottom:1px solid var(--line);padding-block:14px;position:sticky;top:0;background:var(--bg);z-index:5}
-header .wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-h1{font:600 22px/1.1 Outfit,sans-serif;margin:0;flex:1;display:flex;align-items:center;gap:10px}
+header .wrap{display:flex;align-items:center;gap:16px;max-width:1240px}
+h1{font:600 21px/1.1 Outfit,sans-serif;margin:0;flex:none;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.tools{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+.sep{width:1px;height:24px;background:var(--line);margin:0 6px}
+@media(max-width:1000px){.bt span{display:none}.bt{width:40px;padding:0;justify-content:center}}
+@media(max-width:480px){h1{font-size:18px}.tools{gap:2px}.sep{margin:0 2px}.bt{width:36px;border-color:transparent;background:none}}
 h1 svg{flex:none}
 .bt{font:500 14px Inter,sans-serif;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
-.bt:hover{border-color:var(--acc)}.bt:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bt:hover{border-color:var(--acc)}.bt[aria-pressed=true]{color:var(--acc)}.bt:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .bt svg{width:16px;height:16px}
 main{padding-block:28px 60px}
 section{padding-block:22px;border-bottom:1px solid var(--line)}
@@ -59,12 +63,16 @@ body.noexp .why{display:none}
 
 <header><div class="wrap">
   <h1><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#ff7a1a" stroke-width="2"><path d="M4 22V5l5 6 4-6 4 6 5-6v17"/><path d="M4 22h18" stroke-dasharray="2 3"/></svg>Sous-détail à trous</h1>
-  <button class="bt" id="bExp" aria-pressed="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1M8 11.3v.2"/></svg>Explications</button>
-  <button class="bt" id="bPdf"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6V2h8v4M4 12H2V6h12v6h-2M4 9h8v5H4z"/></svg>Imprimer</button>
-  <button class="bt" id="bNew" title="Nouveau"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M3 8h10"/></svg>Nouveau</button>
-  <button class="bt" id="bOpen"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h4l1.5 1.5H14V13H2z"/></svg>Ouvrir</button>
-  <button class="bt" id="bSave"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 2h8l2 2v10H3z M5 2v4h5V2 M5 14v-4h6v4"/></svg>Enregistrer</button>
-  <button class="bt" id="bCopy"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M3 11V2h7"/></svg>Copier</button>
+  <div class="tools">
+  <button class="bt" id="bNew" title="Nouveau sous-détail"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 3v10M3 8h10"/></svg><span>Nouveau</span></button>
+  <button class="bt" id="bOpen" title="Ouvrir"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 4h4l1.5 1.5H14V13H2z"/></svg><span>Ouvrir</span></button>
+  <button class="bt" id="bSave" title="Enregistrer"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 2h8l2 2v10H3z M5 2v4h5V2 M5 14v-4h6v4"/></svg><span>Enregistrer</span></button>
+  <i class="sep"></i>
+  <button class="bt" id="bPdf" title="Imprimer le résumé (PDF)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6V2h8v4M4 12H2V6h12v6h-2M4 9h8v5H4z"/></svg><span>Imprimer</span></button>
+  <button class="bt" id="bCopy" title="Copier le récapitulatif"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="5" width="8" height="9" rx="1"/><path d="M3 11V2h7"/></svg><span>Copier</span></button>
+  <i class="sep"></i>
+  <button class="bt" id="bExp" aria-pressed="true" title="Afficher ou masquer les explications"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="6"/><path d="M6.3 6.2a1.8 1.8 0 1 1 2.4 1.7c-.5.2-.7.6-.7 1.1M8 11.3v.2"/></svg><span>Explications</span></button>
+  </div>
   <input type="file" id="file" accept=".json,.sdt" hidden>
 </div></header>
 
@@ -245,7 +253,7 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
 
 const toast=m=>{const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),1800)};
 let armed=false;
-$('#bNew').onclick=()=>{if(!armed){armed=true;$('#bNew').lastChild.textContent='Confirmer ?';setTimeout(()=>{armed=false;$('#bNew').lastChild.textContent='Nouveau'},2500);return}
+$('#bNew').onclick=()=>{if(!armed){armed=true;$('#bNew').lastChild.textContent='Confirmer ?';toast('Cliquez encore pour tout effacer');setTimeout(()=>{armed=false;$('#bNew').lastChild.textContent='Nouveau'},2500);return}
  armed=false;$('#bNew').lastChild.textContent='Nouveau';S=structuredClone(D);render();toast('Nouveau sous-détail')};
 let DL=null;try{window.claude?.use?.('downloads')?.then(x=>DL=x,()=>{})}catch(e){}
 const fname=ext=>((S.nom||'sous-detail').replace(/[^\wÀ-ÿ -]/g,'').trim()||'sous-detail')+ext;
