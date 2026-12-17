@@ -14,8 +14,8 @@ header .wrap{display:flex;align-items:center;gap:16px;max-width:1240px}
 h1{font:600 21px/1.1 Outfit,sans-serif;margin:0;flex:none;display:flex;align-items:center;gap:10px;white-space:nowrap}
 .tools{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
 .sep{width:1px;height:24px;background:var(--line);margin:0 6px}
-@media(max-width:1000px){.bt span{display:none}.bt{width:40px;padding:0;justify-content:center}}
-@media(max-width:480px){h1{font-size:18px}.tools{gap:2px}.sep{margin:0 2px}.bt{width:36px;border-color:transparent;background:none}}
+@media(max-width:1000px){header .bt span{display:none}header .bt{width:40px;padding:0;justify-content:center}}
+@media(max-width:600px){header .wrap{flex-wrap:wrap;gap:10px}.tools{margin-left:0;width:100%;justify-content:space-between}}
 h1 svg{flex:none}
 .bt{font:500 14px Inter,sans-serif;color:var(--ink);background:var(--pan);border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
 .bt:hover{border-color:var(--acc)}.bt[aria-pressed=true]{color:var(--acc)}.bt:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
