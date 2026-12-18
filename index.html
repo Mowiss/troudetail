@@ -98,22 +98,22 @@ body.noexp .why{display:none}
 const M=(k,o)=>Object.assign({k,nom:'',ep:10,larg:1,dens:2.4,pu:k==='nappes'?'kg':k==='couche'?'m³':'u',qte:1,nap:1,kgm2:3,rec:20,prix:0,pertes:0,lv:0,ap:'livre',
  dist:20,tA:30,tc:10,td:10,cu:14,nc:2,cc:600,arr:true,cA:'',cB:'',maj:20},o);
 const PRE={
- dalle:()=>({nom:'Dallage béton armé ép. 20 cm, double nappe',u:'m²',q:250,h:8,cad:80,coef:1.22,
+ dalle:()=>({nom:'Dallage béton armé ép. 20 cm, double nappe',u:'m²',q:250,h:8,cad:80,coefF:1.15,coefB:1.1,
   mats:[M('couche',{nom:'béton C25/30',ep:20,pu:'m³',prix:135,pertes:5}),
    M('nappes',{nom:'treillis soudé ST25C',nap:2,kgm2:4.03,rec:20,prix:1.4,pertes:3}),
    M('libre',{nom:'cales et distanciers',qte:3,pu:'u',prix:0.25,pertes:5}),
    M('libre',{nom:'film polyane',qte:1.1,pu:'m²',prix:0.3})],
   mo:[{n:1,l:"chef d'équipe",t:42,h:9},{n:3,l:'compagnons',t:34,h:8}],
   mat:[{n:1,l:'règle vibrante',p:60},{n:1,l:'aiguille vibrante',p:45},{n:1,l:'pompe à béton',p:850}]}),
- enrobe:()=>({nom:'Enrobé BB 0/10 ép. 5 cm',u:'m²',q:3500,h:8,cad:1500,coef:1.22,
+ enrobe:()=>({nom:'Enrobé BB 0/10 ép. 5 cm',u:'m²',q:3500,h:8,cad:1500,coefF:1.15,coefB:1.1,
   mats:[M('couche',{nom:'enrobé BB 0/10',ep:5,pu:'t',dens:2.4,prix:78,pertes:3,ap:'cherche',dist:25,tA:35,tc:15,td:10,cu:14,nc:4,cc:620})],
   mo:[{n:1,l:"chef d'équipe",t:42,h:9},{n:4,l:'compagnons',t:34,h:8}],
   mat:[{n:1,l:'finisseur',p:1150},{n:1,l:'compacteur tandem',p:420},{n:1,l:'compacteur pneus',p:380}]}),
- gnt:()=>({nom:'Couche de forme GNT 0/31,5 ép. 30 cm',u:'m²',q:2000,h:8,cad:600,coef:1.2,
+ gnt:()=>({nom:'Couche de forme GNT 0/31,5 ép. 30 cm',u:'m²',q:2000,h:8,cad:600,coefF:1.15,coefB:1.1,
   mats:[M('couche',{nom:'GNT 0/31,5',ep:30,pu:'t',dens:2.1,prix:14,pertes:5,ap:'cherche',dist:15,tA:25,tc:8,td:5,cu:15,nc:3,cc:600})],
   mo:[{n:1,l:"chef d'équipe",t:42,h:9},{n:1,l:'conducteur de pelle',t:38,h:8},{n:1,l:'conducteur de compacteur',t:36,h:8}],
   mat:[{n:1,l:'pelle 20 t',p:650},{n:1,l:'compacteur V4',p:380}]}),
- vide:()=>({nom:'',u:'m²',q:100,h:8,cad:100,coef:1.2,mats:[M('libre',{nom:'matériau'})],mo:[{n:1,l:'ouvrier',t:32,h:8}],mat:[]})
+ vide:()=>({nom:'',u:'m²',q:100,h:8,cad:100,coefF:1.15,coefB:1.1,mats:[M('libre',{nom:'matériau'})],mo:[{n:1,l:'ouvrier',t:32,h:8}],mat:[]})
 };
 /* anciennes sauvegardes (un seul matériau, transport global) */
 function mig(o){
@@ -235,16 +235,19 @@ ${S.mat.map((r,i)=>`<p class="row">J'utilise <input type="number" step="any" id=
 <p>Le matériel me coûte ${O('matJ')} par jour${ch.length?`, et mes camions ${O('trJ')}`:''}.</p></section>
 
 <section style="border:0"><h2><b>6</b>Le prix</h2>
-<p>J'applique un coefficient de vente de ${I('coef')} (frais généraux, aléas et marge).</p>
+<p>Pour faire tourner l'entreprise (bureau, encadrement, assurances, aléas), j'applique un coefficient de fonctionnement de ${I('coefF')} : le prix de revient est de ${O('prv')}.</p>
+<p>Puis j'applique un coefficient de bénéfice de ${I('coefB')} : le prix de vente est de ${O('pv')}.</p>
+<p class="note">Coefficient total : <span data-o="coefT"></span>.</p>
 <div class="res">
  <div class="lab">Prix de vente unitaire</div>
  <div class="big" data-o="pv"></div>
- <div class="lab">Déboursé sec : <o data-o="ds"></o></div>
+ <div class="lab">Déboursé sec : <o data-o="ds"></o> · Prix de revient : <o data-o="prv"></o></div>
  <div class="bars" id="bars"></div>
  <div class="tot">
   <div>Déboursé total<strong data-o="dsT"></strong></div>
+  <div>Frais de fonctionnement<strong data-o="fgT"></strong></div>
+  <div>Bénéfice<strong data-o="benT"></strong></div>
   <div>Montant de vente<strong data-o="pvT"></strong></div>
-  <div>Marge brute<strong data-o="mg"></strong></div>
  </div>
 </div></section>`;
  app.querySelectorAll('section').forEach((s,i)=>s.insertAdjacentHTML('beforeend',`<div class="why" data-w="${i+1}"></div>`));
@@ -273,14 +276,16 @@ function calc(){
  const matJ=S.mat.reduce((s,r)=>s+(+r.n||0)*(+r.p||0),0);
  const trJ=MC.reduce((s,o)=>s+(o.trJ||0),0);
  const fU=MC.reduce((s,o)=>s+(isFinite(o.cU)?o.cU:0),0);
- const moU=moJ/rend,matU=matJ/rend,trU=trJ/rend,ds=moU+matU+trU+fU,pv=ds*n('coef');
+ const moU=moJ/rend,matU=matJ/rend,trU=trJ/rend,ds=moU+matU+trU+fU,prv=ds*n('coefF'),pv=prv*n('coefB'),cT=n('coefF')*n('coefB');
  let conseil='';
  S.mats.forEach((m,i)=>{const o=MC[i];if(m.ap!=='cherche'||!isFinite(o.camB))return;const nm=esc(m.nom||'matériau '+(i+1)),c=Math.ceil(o.camB),nc=+m.nc||0;
   if(o.uMax<n('cad'))conseil+=`<span class="warn">L'équipe attend les camions du ${nm} : il en faudrait ${c} pour la suivre (${nf(o.camB,1)} en théorie).</span><br>`;
   else if(c<nc)conseil+=`<span class="warn">Camions en trop pour le ${nm} : ${c} suffiraient à suivre l'équipe (${nf(o.camB,1)} en théorie).</span><br>`});
- C={MC,rend,limN,jours,moJ,matJ,trJ,fU,moU,matU,trU,ds,pv};
+ C={MC,rend,limN,jours,moJ,matJ,trJ,fU,moU,matU,trU,ds,prv,pv};
  R={h:a(h,0),fU:eur(fU),rend:isFinite(rend)?ni(rend)+' '+u:'—',lim:limN?'limité par '+limN:'',jours:nf(jours,1)+' jour'+(jours>=2?'s':''),
-  moJ:eur(moJ),matJ:eur(matJ),trJ:eur(trJ),pv:eur(pv)+' / '+u,ds:eur(ds)+' / '+u,dsT:eur(ds*n('q')),pvT:eur(pv*n('q')),mg:eur((pv-ds)*n('q'))};
+  moJ:eur(moJ),matJ:eur(matJ),trJ:eur(trJ),pv:eur(pv)+' / '+u,ds:eur(ds)+' / '+u,dsT:eur(ds*n('q')),pvT:eur(pv*n('q')),mg:eur((pv-ds)*n('q')),
+  prv:eur(prv)+' / '+u,prvT:eur(prv*n('q')),fgT:eur((prv-ds)*n('q')),benT:eur((pv-prv)*n('q')),
+  coefT:`${nf(n('coefF'),2)} × ${nf(n('coefB'),2)} = ${nf(cT,3)}`};
  S.mats.forEach((m,i)=>{const o=MC[i],k='m'+i+'_',pu=m.pu;
   R[k+'v']=nf(o.v,3)+' m³';R[k+'q']=nf(o.q,m.k==='nappes'?2:3)+' '+pu;R[k+'qP']=nf(o.qP,3)+' '+pu;R[k+'cU']=eur(o.cU);
   if(m.ap==='cherche'){R[k+'tRot']=hm(o.tRot);R[k+'v2']=+m.tA>0?nf((+m.dist||0)/(+m.tA)*60,0)+' km/h':'—';
@@ -310,14 +315,14 @@ function calc(){
  3:box('Comprendre : la cadence',`<p>La <b>cadence</b> (on dit aussi rendement), c'est combien d'unités l'équipe sait faire en une journée quand rien ne manque. C'est le chiffre le plus important du sous-détail, parce qu'il divise tout ce qui se paie à la journée. Pour la trouver : vos chantiers passés (quantité faite ÷ nombre de jours), votre chef de chantier, ou les exemples de l'outil comme point de départ.</p><p>Ensuite, <b>la règle d'or</b> : le chantier avance au rythme de son maillon le plus lent. Si les camions n'apportent pas assez, l'équipe attend.</p><div class="c">${lims.map(([l,v])=>`${l[0].toUpperCase()+l.slice(1)} : ${isFinite(v)?ni(v)+' '+u_:'—'} par jour`).join('<br>')}<br>On garde le plus petit → <b>${R.rend}</b> par jour</div>`),
  4:box("Comprendre : la main d'œuvre",`<p>Les gens sont payés <b>à l'heure, toute la journée</b>, qu'on produise beaucoup ou peu. Mettez le <b>coût horaire chargé</b> (salaire, charges, paniers, déplacements), pas le salaire net, et les <b>heures réellement payées</b> : trajet, préparation et nettoyage compris.</p><div class="c">${S.mo.map(r=>`${a(+r.n||0,0)} × ${a(+r.t||0)} € × ${a(+(r.h??S.h)||0,1)} h = ${eur((+r.n||0)*(+r.t||0)*(+(r.h??S.h)||0))}`).join('<br>')||'0'}<br>Total = <b>${R.moJ} par jour</b><br>÷ ${R.rend} = <b>${eur(moU)} par ${u_}</b></div>`),
  5:box('Comprendre : le matériel et les camions',`<p>Le matériel se compte <b>à la journée</b> (prix de location ou coût interne). Les camions qui vont chercher les matériaux aussi : on paie toute la flotte, même quand elle attend, c'est pour ça qu'avoir trop de camions coûte cher.</p><div class="c">Matériel : ${R.matJ} par jour ÷ ${R.rend} = <b>${eur(matU)} par ${u_}</b>${trJ?`<br>Camions : ${R.trJ} par jour ÷ ${R.rend} = <b>${eur(trU)} par ${u_}</b>`:''}</div>`),
- 6:box('Comprendre : du déboursé sec au prix',`<p>Le <b>déboursé sec</b>, c'est ce que l'ouvrage coûte réellement sur le chantier, sans les frais du bureau. On le multiplie par un <b>coefficient</b> pour payer les frais généraux, les aléas et la marge.</p><div class="c">Journée : ${R.moJ} + ${R.matJ}${trJ?' + '+R.trJ:''} = ${eur(moJ+matJ+trJ)}<br>÷ ${R.rend} = ${eur(moU+matU+trU)} par ${u_}<br>+ matériaux ${R.fU} = <b>${R.ds}</b><br>× ${a(n('coef'))} = <b>${R.pv}</b></div><p><b>À retenir :</b> si la cadence double, tout ce qui se paie à la journée coûte deux fois moins cher par ${u_}. Les matériaux, eux, ne bougent pas. Essayez de changer la cadence pour le voir.</p>`)};
+ 6:box('Comprendre : du déboursé sec au prix de vente',`<p>On passe par trois étages :</p><p><b>1. Le déboursé sec</b> : ce que l'ouvrage coûte sur le chantier, et rien d'autre.<br><b>2. Le prix de revient</b> : on ajoute ce que coûte l'entreprise autour du chantier (bureau, encadrement, assurances, véhicules, aléas). C'est le coefficient de <b>fonctionnement</b>. À ce prix-là, on ne gagne rien, on ne perd rien.<br><b>3. Le prix de vente</b> : on ajoute le <b>bénéfice</b>.</p><div class="c">Journée : ${R.moJ} + ${R.matJ}${trJ?' + '+R.trJ:''} = ${eur(moJ+matJ+trJ)}<br>÷ ${R.rend} = ${eur(moU+matU+trU)} par ${u_}<br>+ matériaux ${R.fU} = <b>déboursé sec ${R.ds}</b><br>× ${a(n('coefF'))} (fonctionnement) = <b>prix de revient ${R.prv}</b><br>× ${a(n('coefB'))} (bénéfice) = <b>prix de vente ${R.pv}</b></div><p><b>Attention :</b> les coefficients se <b>multiplient</b>, ils ne s'additionnent pas : ${R.coefT}. Et un coefficient de bénéfice de ${a(n('coefB'))} ne veut pas dire ${a((n('coefB')-1)*100,0)} % du prix de vente : le bénéfice représente ${a((1-1/(n('coefB')||1))*100,1)} % du prix de vente.</p><p><b>À retenir :</b> si la cadence double, tout ce qui se paie à la journée coûte deux fois moins cher par ${u_}. Les matériaux, eux, ne bougent pas. Essayez de changer la cadence pour le voir.</p>`)};
  for(const el of app.querySelectorAll('[data-w]'))el.innerHTML=W[el.dataset.w];
 
  R._txt=[`SOUS-DÉTAIL — ${S.nom} (${S.q} ${u})`,
   ...S.mats.map((m,i)=>`${m.nom||'matériau '+(i+1)} : ${R['m'+i+'_qP']}/${u} × ${eur(MC[i].pr)} = ${R['m'+i+'_cU']}/${u} (${m.ap==='cherche'?'cherché, '+R['m'+i+'_rot']+' rot./j × '+m.nc+' camions = '+R['m'+i+'_tJour']+'/j':'livré'})`),
   `Cadence équipe ${S.cad} ${u}/j → retenu ${R.rend}/j (${R.lim}), ${R.jours}`,
   `Main d'œuvre ${R.moJ}/j → ${eur(moU)}/${u}`,`Matériel ${R.matJ}/j → ${eur(matU)}/${u}`,...(trJ?[`Camions ${R.trJ}/j → ${eur(trU)}/${u}`]:[]),
-  `Matériaux ${R.fU}/${u}`,`Déboursé sec ${R.ds} — coef ${S.coef} — PV ${R.pv}`,`Total vente ${R.pvT}`].join('\n');
+  `Matériaux ${R.fU}/${u}`,`Déboursé sec ${R.ds} × ${S.coefF} (fonctionnement) = prix de revient ${R.prv} × ${S.coefB} (bénéfice) = PV ${R.pv}`,`Total vente ${R.pvT}`].join('\n');
  try{localStorage.setItem('sdt',JSON.stringify(S))}catch(e){}
 }
 
@@ -418,10 +423,12 @@ function pdf(){
   d.text(T(eur(v)),160,y,{align:'right'});d.text(T(nf(v/c.ds*100,1)+' %'),G,y,{align:'right'});y+=6;brk()});
  d.setDrawColor(215);d.line(L,y-3.5,G,y-3.5);
  line('Déboursé sec',eur(c.ds)+' / '+u,1);
- line('Coefficient de vente (frais généraux, aléas, marge)','× '+nf(+S.coef,2));
+ line('Coefficient de fonctionnement (bureau, encadrement, aléas)','× '+nf(+S.coefF,2));
+ line('Prix de revient',eur(c.prv)+' / '+u,1);
+ line('Coefficient de bénéfice','× '+nf(+S.coefB,2));
  y+=3;brk();d.setFillColor(255,240,228);d.rect(L,y-6,G-L,11,'F');d.setFontSize(13);d.setFont('helvetica','bold');d.setTextColor(210,95,10);
  d.text('Prix de vente unitaire',L+3,y+1.5);d.text(T(eur(c.pv)+' / '+u),G-3,y+1.5,{align:'right'});y+=13;
- line('Déboursé total',R.dsT);line('Montant de vente',R.pvT,1);line('Marge brute',R.mg);
+ line('Déboursé total',R.dsT);line('Frais de fonctionnement',R.fgT);line('Bénéfice',R.benT);line('Montant de vente',R.pvT,1);
  d.setFontSize(8);d.setTextColor(140);d.text('Sous-détail à trous',L,290);
  saveFile(fname('.pdf'),d.output('blob'))}
 $('#bPdf').onclick=pdf;
